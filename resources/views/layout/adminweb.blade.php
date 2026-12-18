@@ -10,7 +10,7 @@
       <meta name="csrf-token" content="{{ csrf_token() }}">
        
       <link rel="icon" href="favicon.ico" type="image/x-icon">
-      <title>.:: NITRO PAYROLL ::. | {{ $Page }}</title>
+      <title>.:: WEBFOCUS SOLUTIONS ::. | {{ $Page }}</title>
 
       @include('inc.admin.admincsslink')
         <script src="{{ URL::to('public/admin/app-assets/vendors/js/vendors.min.js') }}"></script>

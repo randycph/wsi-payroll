@@ -46,7 +46,7 @@ body.vertical-layout.vertical-menu-modern.menu-expanded .main-menu .navigation l
                         <ul class="nav navbar-nav">
                             <li class="nav-item d-none d-lg-block">
                                 <a class="nav-link bookmark-star mx3-color">
-                                  <h5> Nitro Pacific Rockworks, Inc. <span style="font-size:15px;">  </span></h5> 
+                                  <h5>Webfocus Solutions</h5>
                                 </a>
                             </li>
                         </ul>
