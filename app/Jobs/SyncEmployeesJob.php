@@ -64,12 +64,12 @@ class SyncEmployeesJob implements ShouldQueue
                 $department_id = $dept ? $dept['department_id'] : 0;
 
                 if (!$check) {
-                    $if = "(";
-                    $iv = "(";
+                    $columns = [];
+                    $placeholders = [];
+                    $values = [];
                     $cc = sqlsrv_query($conn_payroll, "sp_columns users");
                     while ($c = sqlsrv_fetch_array($cc)) {
-
-                        $col =  $c['COLUMN_NAME'];
+                        $col = $c['COLUMN_NAME'];
                         $not_included = [
                             'id',
                             'hdmf_ee',
@@ -81,49 +81,49 @@ class SyncEmployeesJob implements ShouldQueue
                         ];
 
                         if (!in_array($col, $not_included)) {
-                            $if .= $c['COLUMN_NAME'] . ",";
+                            $columns[] = '[' . str_replace(']', ']]', $col) . ']';
+                            $placeholders[] = '?';
 
                             if ($c['TYPE_NAME'] == 'date') {
-                                if (isset($d[$col])) {
-                                    $iv .= "'" . $d[$col]->format('Y-m-d') . "',";
-                                } else {
-                                    $iv .= "'',";
-                                }
+                                $values[] = isset($d[$col]) ? $d[$col]->format('Y-m-d') : '';
                             } elseif ($c['TYPE_NAME'] == 'datetime') {
-                                if (isset($d[$col])) {
-                                    $iv .= "'" . $d[$col]->format('Y-m-d H:i:s') . "',";
-                                } else {
-                                    $iv .= "'',";
-                                }
+                                $values[] = isset($d[$col]) ? $d[$col]->format('Y-m-d H:i:s') : '';
                             } else {
-                                $iv .= "'" . $d[$col] . "',";
+                                $values[] = $d[$col] ?? '';
                             }
                         }
                     }
-                    $iv .= "'" . $d['id'] . "',";
-                    $if .= "hris_ref_id" . ",";
 
-                    $iv = rtrim($iv, ",") . ")";
-                    $if = rtrim($if, ",") . ")";
-                    $qry = "insert into users " . $if . " values " . $iv;
-                    $exec = sqlsrv_query($conn_payroll, $qry);
+                    $columns[] = '[hris_ref_id]';
+                    $placeholders[] = '?';
+                    $values[] = $d['id'];
+
+                    $qry = 'INSERT INTO users (' . implode(', ', $columns) . ') VALUES ('
+                        . implode(', ', $placeholders) . ')';
+                    $exec = sqlsrv_query($conn_payroll, $qry, $values);
 
                     if ($exec === false) {
-                        logger()->error('Insert failed: ' . print_r(sqlsrv_errors(), true));
+                        logger()->error('Insert failed for HRIS user ' . $d['id'] . ': ' . print_r(sqlsrv_errors(), true));
                     }
                 } else {
                     $qryUpdate = "
                         UPDATE users SET
-                            status = '".$d['status']."',
-                            bank = '".$d['bank']."',
-                            department_id = '".$department_id."'
-                        WHERE hris_ref_id = '".$d['id']."'
+                            status = ?,
+                            bank = ?,
+                            department_id = ?
+                        WHERE hris_ref_id = ?
                     ";
+                    $updateParams = [
+                        $d['status'],
+                        $d['bank'],
+                        $department_id,
+                        $d['id'],
+                    ];
 
-                    $execUpdate = sqlsrv_query($conn_payroll, $qryUpdate);
+                    $execUpdate = sqlsrv_query($conn_payroll, $qryUpdate, $updateParams);
 
-                    if($execUpdate === false){
-                        logger()->error('Update failed: '.print_r(sqlsrv_errors(), true));
+                    if ($execUpdate === false) {
+                        logger()->error('Update failed: ' . print_r(sqlsrv_errors(), true));
                     }
                 }
             }
