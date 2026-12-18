@@ -128,9 +128,8 @@ body.vertical-layout.vertical-menu-modern.menu-expanded .main-menu .navigation l
                 <li class="nav-item mr-auto">
                     <a class="navbar-brand" href="{{ route('admin-dashboard') }}">
                         <div class="brand-logo">
-                            <img class="logo" src="{{ URL::asset('public/img/nitro-logo.png') }}" style="height:50px;position:relative;top:-10px;" />
+                            <img class="logo" src="{{ URL::asset('public/img/company-logo.png') }}" alt="WebFocus Solutions, Inc." style="height: 50px; width: 150px; object-fit: contain; position: relative; top: -10px;" />
                         </div>
-                        <h2 class="brand-text mb-0 white-color" style="font-size: 15px;margin-left:10px;">Nitro Pacific <br> Rockworks, Inc.</h2>
                     </a>
                 </li>
                 <li class="nav-item nav-toggle">

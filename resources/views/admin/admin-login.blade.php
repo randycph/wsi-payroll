@@ -215,7 +215,7 @@
                   @endif
                     
                     <div class="logo">
-                        <img style="width:100px;" src="{{URL::asset('public/img/nitro-logo.png')}}">
+                        <img src="{{ URL::asset('public/img/company-logo.png') }}" alt="WebFocus Solutions, Inc." style="width: 200px; max-width: 100%;">
                     </div>
                     <div class="card-header">
                         <p class="fs-5 mb-0">Login to your account</p>
